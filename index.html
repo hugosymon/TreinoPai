@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treino do Pai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #14181c;
+    --panel: #1c2228;
+    --panel-2: #232a31;
+    --line: #2d353d;
+    --text: #e7ebee;
+    --text-dim: #9aa5ad;
+    --brass: #cf9f3f;
+    --brass-dim: #7a642c;
+    --ok: #4f9d69;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom: 60px;
+  }
+  header{
+    padding: 28px 20px 18px;
+    border-bottom: 1px solid var(--line);
+    background:
+      radial-gradient(120% 140% at 0% 0%, rgba(207,159,63,0.10), transparent 55%),
+      var(--bg);
+  }
+  .eyebrow{
+    font-family:'Work Sans';
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brass);
+    font-weight:600;
+    margin: 0 0 4px;
+  }
+  h1{
+    font-family:'Bebas Neue', sans-serif;
+    font-size: 40px;
+    letter-spacing: 0.02em;
+    margin: 0;
+    line-height: 1;
+  }
+  header p{
+    color: var(--text-dim);
+    font-size: 14px;
+    margin: 10px 0 0;
+    max-width: 60ch;
+  }
+
+  nav.days{
+    display:flex;
+    gap:8px;
+    padding: 14px 16px;
+    overflow-x:auto;
+    position: sticky;
+    top:0;
+    background: rgba(20,24,28,0.92);
+    backdrop-filter: blur(6px);
+    border-bottom:1px solid var(--line);
+    z-index: 10;
+    -webkit-overflow-scrolling: touch;
+  }
+  nav.days::-webkit-scrollbar{display:none;}
+  .day-btn{
+    flex: 0 0 auto;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--text-dim);
+    font-family:'Work Sans';
+    font-weight:600;
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .day-btn.active{
+    background: var(--brass);
+    border-color: var(--brass);
+    color: #17140a;
+  }
+
+  main{ padding: 18px 16px 8px; max-width: 640px; margin:0 auto; }
+
+  .day-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .day-head h2{
+    font-family:'Bebas Neue';
+    font-size: 26px;
+    letter-spacing: 0.02em;
+    margin:0;
+  }
+  .day-head .focus{
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+  .progress-pill{
+    font-size:12px;
+    font-weight:600;
+    color: var(--brass);
+    background: rgba(207,159,63,0.12);
+    border: 1px solid var(--brass-dim);
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space:nowrap;
+  }
+
+  .card{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    overflow:hidden;
+    display:flex;
+    gap: 0;
+  }
+  .card.done{
+    border-color: rgba(79,157,105,0.55);
+  }
+  .media{
+    position:relative;
+    width: 128px;
+    min-width:128px;
+    aspect-ratio: 4/3;
+    background:#0d0f12;
+    overflow:hidden;
+  }
+  .media img{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+  }
+  .media .fa{ animation: flip 1.6s steps(1,end) infinite; }
+  .media .fb{ animation: flip 1.6s steps(1,end) infinite reverse; }
+  @keyframes flip{ 0%,49.9%{opacity:1;} 50%,100%{opacity:0;} }
+  @media (prefers-reduced-motion: reduce){
+    .media .fa{animation:none; opacity:1;}
+    .media .fb{animation:none; opacity:0;}
+  }
+
+  .card-body{
+    padding: 12px 14px;
+    flex:1;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .card-top{
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .card-title{
+    font-weight:700;
+    font-size: 15px;
+    line-height:1.25;
+  }
+  .tag{
+    font-size:11px;
+    font-weight:700;
+    color: var(--brass);
+    letter-spacing:0.03em;
+  }
+  .why{
+    font-size:12.5px;
+    color: var(--text-dim);
+    line-height:1.4;
+  }
+  .card-bottom{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:2px;
+  }
+  .sets{
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--text);
+    background: var(--panel-2);
+    padding:3px 8px;
+    border-radius:6px;
+  }
+  label.chk{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:12.5px;
+    color: var(--text-dim);
+    cursor:pointer;
+    user-select:none;
+  }
+  label.chk input{
+    width:17px; height:17px;
+    accent-color: var(--ok);
+  }
+
+  .note{
+    background: var(--panel);
+    border:1px solid var(--brass-dim);
+    border-left: 3px solid var(--brass);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size:13px;
+    color: var(--text-dim);
+    margin: 6px 0 20px;
+    line-height:1.5;
+  }
+  .note b{ color: var(--text); }
+
+  footer{
+    text-align:center;
+    color: var(--text-dim);
+    font-size:11.5px;
+    padding: 10px 20px 30px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">Ficha de treino &middot; hipertrofia</p>
+  <h1>Treino do Pai</h1>
+  <p>Cada exercício foi escolhido pra atacar uma divisão específica do músculo (cabeça longa, curta, vasto lateral, etc), com base em pesquisa de EMG e hipertrofia. Toque no dia da semana pra ver o treino.</p>
+</header>
+
+<nav class="days" id="dayNav"></nav>
+<main id="dayContent"></main>
+
+<footer>Imagens ilustrativas de execução: free-exercise-db (banco de imagens de domínio público). Marque os exercícios conforme for concluindo, o progresso fica salvo e reinicia toda semana.</footer>
+
+<script>
+const DATA = {
+  segunda: {
+    label: "Segunda",
+    title: "Braço Completo + Panturrilha",
+    focus: "Tríceps (3 cabeças) · Bíceps (3 porções) · Panturrilha (2 músculos)",
+    exercises: [
+      { id:"Seated_Triceps_Press", name:"Tríceps Testa Sentado, Halter Atrás da Cabeça", tag:"Tríceps, cabeça longa", why:"O braço subindo acima da cabeça é o que mais recruta a cabeça longa, já que ela cruza o ombro.", sets:"3x10" },
+      { id:"Triceps_Pushdown_-_Rope_Attachment", name:"Tríceps Pulley com Corda", tag:"Tríceps, cabeça lateral", why:"Cotovelo fixo ao lado do corpo, extensão pura de cotovelo.", sets:"3x12" },
+      { id:"EZ-Bar_Skullcrusher", name:"Tríceps Testa com Barra W", tag:"Tríceps, cabeça medial", why:"A cabeça medial é a mais ativada em qualquer extensão de cotovelo deitado.", sets:"3x10" },
+      { id:"Incline_Dumbbell_Curl", name:"Rosca Inclinada no Banco 45°", tag:"Bíceps, cabeça longa", why:"Braço para trás do corpo gera o alongamento máximo dessa cabeça.", sets:"3x10" },
+      { id:"Preacher_Curl", name:"Rosca Scott (Banco Preacher)", tag:"Bíceps, cabeça curta", why:"Cotovelo à frente do corpo isola melhor a cabeça curta.", sets:"3x12" },
+      { id:"Hammer_Curls", name:"Rosca Martelo", tag:"Braquial", why:"Pegada neutra desloca a carga pro braquial, dá espessura ao braço.", sets:"3x12" },
+      { id:"Standing_Calf_Raises", name:"Panturrilha em Pé, Joelho Reto", tag:"Gastrocnêmio", why:"Só trabalha em capacidade máxima com o joelho esticado.", sets:"4x15" },
+      { id:"Seated_Calf_Raise", name:"Panturrilha Sentada, Joelho Dobrado", tag:"Sóleo", why:"Joelho dobrado desliga o gastrocnêmio e sobra trabalho pro sóleo.", sets:"4x15" }
+    ]
+  },
+  terca: {
+    label: "Terça",
+    title: "Perna + Abs",
+    focus: "Quadríceps (4 vastos) · Reto abdominal · Oblíquos",
+    exercises: [
+      { id:"Barbell_Squat", name:"Agachamento Livre", tag:"Quadríceps geral", why:"Os quatro vastos crescem sempre juntos, não dá pra isolar de verdade.", sets:"4x8" },
+      { id:"Leg_Press", name:"Leg Press, Pés Baixos e Afastados", tag:"Vasto lateral", why:"Stance mais afastado desloca a ênfase pra parte externa da coxa.", sets:"4x10" },
+      { id:"Split_Squat_with_Dumbbells", name:"Agachamento Búlgaro", tag:"Vasto medial", why:"Unilateral, exige estabilização e enfatiza a parte interna da coxa.", sets:"3x10 cada perna" },
+      { id:"Leg_Extensions", name:"Cadeira Extensora", tag:"Reto femoral", why:"Fica mais ativo com o tronco reclinado, já que esse músculo cruza o quadril.", sets:"3x15" },
+      { id:"Hanging_Leg_Raise", name:"Elevação de Pernas", tag:"Abdominal inferior", why:"Flexão de quadril controlada, foco na parte de baixo do abdômen.", sets:"3x15" },
+      { id:"Crunches", name:"Abdominal Supra", tag:"Abdominal superior", why:"Flexão de tronco curta, foco na parte de cima do abdômen.", sets:"3x20" },
+      { id:"Russian_Twist", name:"Giro Russo", tag:"Oblíquos", why:"Rotação de tronco contra resistência, ativa bem os oblíquos.", sets:"3x20" }
+    ]
+  },
+  quarta: {
+    label: "Quarta",
+    title: "Peito e Tríceps + Panturrilha",
+    focus: "Peito (superior, médio, inferior) · Tríceps · Panturrilha",
+    exercises: [
+      { id:"Barbell_Incline_Bench_Press_-_Medium_Grip", name:"Supino Inclinado, 30 a 45°", tag:"Peito, porção superior", why:"Inclinação nesse ângulo é o que mais ativa a porção clavicular do peito.", sets:"4x8" },
+      { id:"Barbell_Bench_Press_-_Medium_Grip", name:"Supino Reto", tag:"Peito, porção média", why:"Banco reto ativa melhor a porção esternal, o meio do peito.", sets:"4x8" },
+      { id:"Dips_-_Chest_Version", name:"Mergulho nas Paralelas", tag:"Peito, porção inferior", why:"Tronco inclinado à frente desloca ênfase pra parte de baixo do peito.", sets:"3x10" },
+      { id:"Close-Grip_Barbell_Bench_Press", name:"Supino Fechado", tag:"Tríceps, lateral e medial", why:"Movimento composto de empurrar, recruta bem essas duas cabeças.", sets:"3x10" },
+      { id:"Tricep_Dumbbell_Kickback", name:"Tríceps Coice (Kickback)", tag:"Tríceps, cabeça longa", why:"Outro jeito de alongar a cabeça longa, agora em extensão de ombro.", sets:"3x12" },
+      { id:"Reverse_Grip_Triceps_Pushdown", name:"Tríceps Pulley Pegada Supinada", tag:"Tríceps, cabeça medial", why:"Pegada invertida muda o ângulo de tração sobre a cabeça medial.", sets:"3x12" },
+      { id:"Standing_Calf_Raises", name:"Panturrilha em Pé, Joelho Reto", tag:"Gastrocnêmio", why:"Só trabalha em capacidade máxima com o joelho esticado.", sets:"4x15" },
+      { id:"Seated_Calf_Raise", name:"Panturrilha Sentada, Joelho Dobrado", tag:"Sóleo", why:"Joelho dobrado desliga o gastrocnêmio e sobra trabalho pro sóleo.", sets:"4x15" }
+    ]
+  },
+  quinta: {
+    label: "Quinta",
+    title: "Costas e Bíceps + Abs",
+    focus: "Costas (largura e espessura) · Bíceps · Core",
+    exercises: [
+      { id:"Wide-Grip_Lat_Pulldown", name:"Puxada Aberta na Polia", tag:"Latíssimo, largura", why:"Puxada vertical é o movimento clássico pra dar largura nas costas.", sets:"4x10" },
+      { id:"Bent_Over_Barbell_Row", name:"Remada Curvada com Barra", tag:"Romboides e trapézio médio, espessura", why:"Puxada horizontal é o que dá espessura no meio das costas.", sets:"4x8" },
+      { id:"One-Arm_Dumbbell_Row", name:"Remada Unilateral com Halter", tag:"Latíssimo", why:"Unilateral, exige estabilização de tronco e alongamento maior.", sets:"3x10 cada lado" },
+      { id:"Face_Pull", name:"Face Pull", tag:"Trapézio e deltoide posterior", why:"Fecha o volume de puxada em ângulos que remada e puxada não cobrem.", sets:"3x15" },
+      { id:"Close-Grip_Standing_Barbell_Curl", name:"Rosca Direta, Pegada Fechada", tag:"Bíceps, cabeça longa", why:"Pegada mais fechada desloca ênfase pra cabeça longa.", sets:"3x10" },
+      { id:"Concentration_Curls", name:"Rosca Concentrada", tag:"Bíceps, cabeça curta", why:"Cotovelo apoiado na perna elimina o balanço e isola bem a cabeça curta.", sets:"3x12" },
+      { id:"Oblique_Crunches", name:"Abdominal Oblíquo", tag:"Oblíquos", why:"Flexão lateral de tronco, foco na lateral do abdômen.", sets:"3x20" },
+      { id:"Plank", name:"Prancha Frontal", tag:"Core geral", why:"Estabilização isométrica do tronco como um todo.", sets:"3x40s" }
+    ]
+  },
+  sexta: {
+    label: "Sexta",
+    title: "Perna Posterior",
+    focus: "Isquiotibiais (2 padrões de movimento) · Glúteo máximo · Glúteo médio",
+    exercises: [
+      { id:"Romanian_Deadlift", name:"Levantamento Terra Romeno (RDL)", tag:"Isquiotibiais + glúteo máximo", why:"Extensão de quadril com joelho quase travado, ativa a cabeça longa do bíceps femoral e o semimembranoso.", sets:"4x8" },
+      { id:"Seated_Leg_Curl", name:"Mesa Flexora Sentada", tag:"Isquiotibiais, flexão de joelho", why:"O semitendinoso e a cabeça curta do bíceps femoral só treinam de verdade com flexão de joelho.", sets:"3x12" },
+      { id:"Barbell_Hip_Thrust", name:"Elevação Pélvica (Hip Thrust)", tag:"Glúteo máximo", why:"O exercício com maior ativação de glúteo máximo registrada em estudos de EMG.", sets:"4x10" },
+      { id:"Thigh_Abductor", name:"Cadeira Abdutora", tag:"Glúteo médio", why:"Movimento de abdução de quadril é o que mais ativa o glúteo médio.", sets:"3x15" },
+      { id:"Stiff-Legged_Dumbbell_Deadlift", name:"Stiff com Halteres", tag:"Isquiotibiais + glúteo médio", why:"Variação de hip hinge com halteres, trabalha equilíbrio junto.", sets:"3x10" }
+    ]
+  }
+};
+
+const IMG_BASE = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
+
+
+function getWeekKey(){
+  const d = new Date();
+  const day = (d.getDay() + 6) % 7; // 0 = segunda
+  const monday = new Date(d);
+  monday.setDate(d.getDate() - day);
+  return monday.toISOString().slice(0,10);
+}
+const WEEK_KEY = getWeekKey();
+
+async function isDone(dayKey, exId){
+  try{
+    const r = await window.storage.get(`done:${WEEK_KEY}:${dayKey}:${exId}`);
+    return !!(r && r.value === "1");
+  }catch(e){ return false; }
+}
+async function setDone(dayKey, exId, val){
+  try{
+    if(val) await window.storage.set(`done:${WEEK_KEY}:${dayKey}:${exId}`, "1");
+    else await window.storage.delete(`done:${WEEK_KEY}:${dayKey}:${exId}`);
+  }catch(e){ /* segue sem salvar se falhar */ }
+}
+
+const nav = document.getElementById("dayNav");
+const content = document.getElementById("dayContent");
+const order = ["segunda","terca","quarta","quinta","sexta"];
+
+order.forEach(k=>{
+  const btn = document.createElement("button");
+  btn.className = "day-btn";
+  btn.textContent = DATA[k].label;
+  btn.dataset.day = k;
+  btn.onclick = ()=> renderDay(k);
+  nav.appendChild(btn);
+});
+
+async function renderDay(key){
+  [...nav.children].forEach(b=> b.classList.toggle("active", b.dataset.day === key));
+  const day = DATA[key];
+
+  const doneFlags = await Promise.all(day.exercises.map(ex=> isDone(key, ex.id)));
+  const doneCount = doneFlags.filter(Boolean).length;
+
+  content.innerHTML = `
+    <div class="day-head">
+      <div>
+        <h2>${day.title}</h2>
+        <div class="focus">${day.focus}</div>
+      </div>
+      <div class="progress-pill">${doneCount}/${day.exercises.length} feitos</div>
+    </div>
+    ${key === "segunda" || key === "quarta" ? `<div class="note"><b>Sem dia de ombro dedicado</b> nesse split, o deltoide lateral não recebe estímulo direto suficiente só com supino e remada. Se ele quiser ombro mais largo, dá pra encaixar elevação lateral (2 a 3 séries) num desses dois dias.</div>` : ``}
+    <div id="cards"></div>
+  `;
+
+  const cardsEl = document.getElementById("cards");
+  day.exercises.forEach((ex, i)=>{
+    const card = document.createElement("div");
+    card.className = "card" + (doneFlags[i] ? " done" : "");
+    card.innerHTML = `
+      <div class="media">
+        <img class="fa" src="${IMG_BASE}${ex.id}/0.jpg" loading="lazy" alt="${ex.name} - posição 1">
+        <img class="fb" src="${IMG_BASE}${ex.id}/1.jpg" loading="lazy" alt="${ex.name} - posição 2">
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-title">${ex.name}</div>
+        </div>
+        <div class="tag">${ex.tag}</div>
+        <div class="why">${ex.why}</div>
+        <div class="card-bottom">
+          <span class="sets">${ex.sets}</span>
+          <label class="chk">
+            <input type="checkbox" ${doneFlags[i] ? "checked" : ""} data-ex="${ex.id}">
+            feito
+          </label>
+        </div>
+      </div>
+    `;
+    const cb = card.querySelector("input");
+    cb.addEventListener("change", async ()=>{
+      await setDone(key, ex.id, cb.checked);
+      card.classList.toggle("done", cb.checked);
+      const doneNow = cardsEl.querySelectorAll("input:checked").length;
+      content.querySelector(".progress-pill").textContent = `${doneNow}/${day.exercises.length} feitos`;
+    });
+    cardsEl.appendChild(card);
+  });
+}
+
+renderDay("segunda");
+</script>
+</body>
+</html>
